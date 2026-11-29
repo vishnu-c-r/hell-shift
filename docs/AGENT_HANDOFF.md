@@ -548,6 +548,40 @@ Play a run from the now-public app (fresh account, Apps directory) to verify the
 
 Publish v0.0.7 with the portrait fix before the Dec 8 hackathon deadline, then refresh the Devpost story and record the demo video.
 
+---
 
+## Session 010 — 2026-11-29 — Scheduled daily arena posts (v0.0.8)
 
+### Completed tasks
 
+- **Made HELL SHIFT self-running.** Answering "will it post daily automatically?": no — before this session the only post creators were the one-shot install trigger and the mod menu item. The arena content rotated daily (date-seeded), but the *post title* and the feed presence did not.
+- Added a `scheduler` block to `devvit.json`: task `daily-arena-post` → `POST /internal/cron/daily-arena-post`, cron `5 0 * * *` (00:05 UTC, five minutes after the arena itself rotates).
+- Extracted post publishing into `src/server/core/dailyPost.ts` (`publishDailyArenaPost`), now shared by the cron route, the install trigger and the mod menu action:
+  - **Idempotent**: `hellshift:daily-post:<dayKey>` (14-day TTL) records the day's post; an `auto` run reuses it instead of posting again. `manual` (mod menu) always posts, so a moderator can recover from a deleted post.
+  - **Highlight**: `post.highlight({ highlightLabelType: 'EVENT', highlightUntil: next UTC midnight })` — Reddit expires it automatically, so no previous-post lookup or cleanup job is needed.
+  - **Pinned guide**: a stickied, mod-distinguished how-to-play comment is added to each post (desktop + mobile controls, scoring, reset time).
+  - Highlight/sticky failures are caught and logged; they never block the day's content from going live.
+- 8 new unit tests in `src/server/daily-post.test.ts` (first publish, skip-on-existing, manual override, one post per UTC day, highlight failure, sticky failure, create failure, guide copy) using in-memory fakes for Redis and Reddit, matching the existing `leaderboard.test.ts` structural-fake pattern.
+- README (the store `about` source) gained an "Automatic Daily Posts" section and a v0.0.8 changelog entry.
+
+### Files changed
+
+- `devvit.json` — `scheduler.tasks.daily-arena-post`
+- `src/server/core/dailyPost.ts` — new publishing module (narrow `DailyPostRedis` / `DailyPostReddit` structural types, no casts)
+- `src/server/daily-post.test.ts` — new suite
+- `src/server/index.ts` — cron route; menu + install trigger now delegate to `publishDailyArenaPost`
+- `README.md`, `docs/PROGRESS.md`, `docs/TEST_RESULTS.md`, `docs/TECHNICAL_DECISIONS.md` (TD-011..TD-013)
+
+### Tests executed
+
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, build ✓
+
+### Outstanding issues
+
+- v0.0.7 was uploaded and built on 2026-11-29 but its publish failed at the source-upload step (`Headers Timeout Error` on the S3 PUT), so it never filed a review request. The scheduler was folded into **v0.0.8**, which carries both the portrait fix and the daily scheduler, so a single review covers both.
+- The first automated run can only be confirmed after 00:05 UTC on a day the published version is live; check `devvit logs` and the subreddit feed.
+- Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit session (user action).
+
+### Next recommended task
+
+After v0.0.8 is approved, confirm the first cron post appears (title says the new day number, post is in Community Highlights, guide comment is stickied), then continue the hackathon plan: Devpost story rewrite and the ≤60s demo video.
