@@ -203,8 +203,8 @@ Executed via headless Chromium (`tools/smoke-test.js`) connecting to local previ
 | **TC-03: Leaderboard Modal** | 1280x800 | Table rendering, user highlight badge, top-3 rank badges | **PASS** | `docs/screenshots/03_leaderboard_modal.png` |
 | **TC-04: Combat Loop & HUD** | 1280x800 & Mobile | Canvas mount, radar minimap, clock countdown, weapon firing | **PASS** | `docs/screenshots/04_gameplay_hud.png` |
 | **TC-05: Pause Screen** | 1280x800 | System suspended modal, CRT toggle, resume button | **PASS** | `docs/screenshots/05_pause_menu.png` |
-| **TC-06: Mobile Controls** | 390x844 | Rotate prompt blocks portrait run; joystick, aim swipe zone, Fire (80x80px) & Reload buttons verified | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
-| **TC-07: Mobile Landscape** | 844x390 | Rotate prompt clears; joystick pointer-drag tracking; HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
+| **TC-06: Mobile Controls** | 390x844 | Portrait run stays playable with dismissible rotate hint; joystick, aim swipe zone, Fire (80x80px) & Reload buttons verified | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
+| **TC-07: Mobile Landscape** | 844x390 | Rotate hint clears; joystick pointer-drag tracking; HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
 | **TC-08: Reddit Mobile Feed** | 390x600 | Inline feed card responsiveness in mobile iframe | **PASS** | `docs/screenshots/08_reddit_feed_mobile.png` |
 
 - **Console Errors Recorded**: `0`
@@ -223,5 +223,5 @@ Executed via headless Chromium (`tools/smoke-test.js`) connecting to local previ
 4. **Integration Testing**:
    - Added `src/shared/session.test.ts` (12-step session lifecycle and two-client determinism test).
    - Added `src/server/validation.test.ts` (anti-cheat score recalculation and forgery rejection).
-   - **Total test coverage: 8 suites, 38 passing tests.**
+   - **Total test coverage: 10 suites, 54 passing tests** (includes 8 scheduler tests in `src/server/daily-post.test.ts`).
 

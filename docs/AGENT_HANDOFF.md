@@ -586,3 +586,38 @@ Publish v0.0.7 with the portrait fix before the Dec 8 hackathon deadline, then r
 ### Next recommended task
 
 After v0.0.8 is approved, confirm the first cron post appears (title says the new day number, post is in Community Highlights, guide comment is stickied), then continue the hackathon plan: Devpost story rewrite and the ≤60s demo video.
+
+---
+
+## Session 011 — 2026-11-29 — Hackathon submission push (daily post, video, survey)
+
+### Completed tasks
+
+- Created today's arena post manually via the live subreddit mod menu: **Day #333: SALT CATHEDRAL** (`t3_1y89jbt`); no duplicate post was created by the earlier timed-out click.
+- Added and mod-distinguished/stickied a fresh how-to-play comment on Day #333 (`t1_19tcwqks8hrwj`), then undistinguished the stale Day #332 guide comment so only the current guide is pinned.
+- Removed the stale Day #332 Community Highlight and re-added Day #333 with an `EVENT` label (shown as "Happening now"). Confirmed on a fresh subreddit load.
+- Uploaded the existing 10.7s gameplay trailer to the signed-in YouTube channel as a public Short: **https://www.youtube.com/shorts/Hu6z3kslMwA** (title: "HELL SHIFT — Daily Survival FPS inside Reddit"; description links app + subreddit).
+- Completed and submitted the official Reddit Game of the Day developer feedback survey (response recorded; opted into the feedback session as u/krozozz for the $200 award draw).
+- Signed into Devpost with the Google account available in the browser, but that account owns 0 projects and cannot edit HELLSHIFT. Prepared the full replacement story + link list in `docs/DEVPOST_STORY_DRAFT.md` for the owning account.
+- Rechecked v0.0.9: build OK, `patchVersion: 9`, `visibility: 0` — still awaiting Reddit review.
+
+### Files changed
+
+- `docs/DEVPOST_STORY_DRAFT.md` — new: accurate story copy and Try-it-out links (removes D-pads / 39 tests / v0.0.2, adds scheduler, video, 54 tests, portrait fix)
+
+### Tests executed
+
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, build ✓, `check:source` ✓ (98 files, 7.4 MB)
+- Live Reddit checks via browser: new post title, one stickied guide comment, old guide unpinned, Community Highlight shows Day #333
+- Live YouTube check: public Short loads with the correct title
+
+### Outstanding issues
+
+- Devpost story/video/links still need the **account that submitted HELLSHIFT**; the Google SSO account in this browser is a different Devpost account. Paste `docs/DEVPOST_STORY_DRAFT.md` and add the three links after signing in to the owner account.
+- v0.0.9 remains in review; first automatic 00:05 UTC post cannot be confirmed until it is approved and live.
+- Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit gameplay session.
+- Streak/flair bonus not implemented yet (optional hackathon bonus).
+
+### Next recommended task
+
+Sign in to the Devpost account that owns HELLSHIFT, paste the prepared story, attach the YouTube link and app links, then verify v0.0.9 approval and check the first scheduler post at 00:05 UTC.
