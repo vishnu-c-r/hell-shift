@@ -571,14 +571,15 @@ Publish v0.0.7 with the portrait fix before the Dec 8 hackathon deadline, then r
 - `src/server/daily-post.test.ts` — new suite
 - `src/server/index.ts` — cron route; menu + install trigger now delegate to `publishDailyArenaPost`
 - `README.md`, `docs/PROGRESS.md`, `docs/TEST_RESULTS.md`, `docs/TECHNICAL_DECISIONS.md` (TD-011..TD-013)
+- `.gitignore`, `devvit.json` (`sourceIgnores`), `package.json` (`check:source`), `tools/source-bundle-report.mjs` — publish-size guard after the 288 MB source bundle broke two uploads
 
 ### Tests executed
 
-- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, build ✓
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, build ✓, `check:source` ✓ (7.4 MB)
 
 ### Outstanding issues
 
-- v0.0.7 was uploaded and built on 2026-11-29 but its publish failed at the source-upload step (`Headers Timeout Error` on the S3 PUT), so it never filed a review request. The scheduler was folded into **v0.0.8**, which carries both the portrait fix and the daily scheduler, so a single review covers both.
+- **Publish failures had a file-size root cause, now fixed.** v0.0.7 and the first v0.0.8 attempt both uploaded + built their code bundle but died on the S3 *source* PUT (`Headers Timeout Error`, then `ECONNRESET`). `@devvit/cli/dist/util/getAppSourceZip.js` zips **every** project file that is not matched by `.gitignore` / `sourceIgnores`, and an untracked `GoogleDriveSetup.exe` (267.8 MB) in the project root was riding along — the bundle was 288 MB. Fixed by adding `*.exe`/`*.msi`/`*.dmg`/`*.iso` to `.gitignore` plus a `sourceIgnores` block in `devvit.json`; the review bundle is now **7.4 MB / 97 files**. `npm run check:source` (`tools/source-bundle-report.mjs`) mirrors the CLI's ignore rules and fails above 50 MB total or 20 MB per file; it is now part of `npm run verify`, so this cannot silently regress before a publish.
 - The first automated run can only be confirmed after 00:05 UTC on a day the published version is live; check `devvit logs` and the subreddit feed.
 - Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit session (user action).
 
