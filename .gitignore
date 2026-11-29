@@ -14,3 +14,11 @@ coverage
 # Screen recordings (user captures, not part of the app)
 Recording *.mp4
 assets/Recording *
+
+# Large local installers/binaries that must never enter the publish source zip.
+# `devvit publish` zips every project file except .gitignore matches, so a
+# 268 MB installer here breaks the S3 upload with ECONNRESET.
+*.exe
+*.msi
+*.dmg
+*.iso

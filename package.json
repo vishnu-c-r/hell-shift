@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "test:types": "tsc --build",
     "typecheck": "tsc --build",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check:source": "node tools/source-bundle-report.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:source"
   },
   "engines": {
     "node": ">=24.18.0"
@@ -43,6 +44,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.7",
     "globals": "17.14.0",
+    "ignore": "^7.0.5",
     "prettier": "3.9.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",

@@ -23,6 +23,15 @@
   "permissions": {
     "redis": true
   },
+  "sourceIgnores": [
+    "*.exe",
+    "*.msi",
+    "*.dmg",
+    "*.iso",
+    "*.mp4",
+    ".opencode/",
+    "coverage/"
+  ],
   "menu": {
     "items": [
       {
