@@ -13,7 +13,8 @@
 - **Game integration** (`src/client/game.tsx`): 60 Hz fixed-step accumulator loop, renderer wiring, keyboard/mouse-drag/pointer-lock/lookDelta input, score submission with live leaderboard refresh.
 - **Server** (`src/server/**`): `/api/init` (UTC day, identity, Redis standing + leaderboard), `/api/score` (auth guard, stat validation, canonical score recomputation, best-score retention), menu/install internal endpoints. `src/server/core/validation.ts` rejects malformed days, out-of-range/non-integer stats, impossible ballistics (`shotsHit < 2 × kills`, too many shots for the reported duration) and forged victories; the client `score` field is ignored.
 - **Leaderboard persistence** (`src/server/core/leaderboard.ts`): Redis sorted set `hellshift:lb:<dayKey>` (userId member, 14-day TTL) plus username hash `hellshift:players`. Refactored to a narrow `LeaderboardRedis` structural interface so the logic is unit-testable with an in-memory fake (7 new tests in `src/server/leaderboard.test.ts`: best-score retention, rank math, top-N listing, TTL, anonymous fallback).
-- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **46/46 tests across 9 suites**, production build succeeds.
+- **Daily post scheduler** (`src/server/core/dailyPost.ts` + `scheduler` block in `devvit.json`): a `00:05 UTC` cron (`/internal/cron/daily-arena-post`) publishes the new day's arena post as the app account, highlights it with an `EVENT` label that expires at the next UTC midnight, and adds a stickied how-to-play comment. Idempotent via `hellshift:daily-post:<dayKey>` (14-day TTL): an existing post for the day is reused, never duplicated. Highlight/sticky failures are caught so they can never block the day's content. The mod menu endpoint stays a manual override and the install trigger reuses the same code path. 8 new tests in `src/server/daily-post.test.ts` (first publish, skip-on-existing, manual override, one-post-per-UTC-day, highlight failure, sticky failure, create failure, comment copy).
+- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, production build succeeds.
 - **Local browser smoke**: `node tools/smoke-test.js` — 8 viewports, canvas + firing interaction verified, 0 console errors.
 - **Live Reddit verification (2026-11-23)**: v0.0.2 uploaded to the Devvit App Directory and installed on `r/Hell_Shift` + `r/hell_shift_dev` (latest version, 10 versions total). Verified in a real browser:
   - Inline splash card renders on `r/Hell_Shift` (arena DEAD AIR, day #327, countdown, CTA).
@@ -42,11 +43,12 @@
 
 ### Tests (latest)
 
-- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 46/46 tests (9 suites), production build.
+- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 54/54 tests (10 suites), production build.
 
 ### Next tasks
 
 - Authenticated score-submission smoke test with a signed-in Reddit session.
+- Confirm the first automated daily post after v0.0.8 is approved (check `devvit logs` around 00:05 UTC and the subreddit feed).
 - Optional: Devpost submission follow-up (user decision). Note: `devvit publish` history — v0.0.3 approved Unlisted (2026-11-25); **v0.0.6 (`--public`, includes mobile overhaul) approved and published 2026-11-28 (Public)**.
 - ~~Commit the Session 008 mobile UX overhaul~~ — **DONE:** commit `7df8cab` pushed to `origin/main` (2026-11-27).
 - ~~Ship the mobile fixes in a follow-up version (0.0.6)~~ — **DONE:** v0.0.6 submitted 2026-11-27 with `--public`; **approved and published 2026-11-28 (Public)**.

@@ -8,14 +8,16 @@
 
 ## 1. Unit & Integration Test Suite (`npm test`)
 
-Ran **8 test suites** with **38 passed tests** (0 failed):
+Ran **10 test suites** with **54 passed tests** (0 failed):
 
 | Suite | Tests | Status | Execution Time | Description |
 | :--- | :---: | :---: | :---: | :--- |
 | `src/shared/game/rng.test.ts` | 4 | **PASSED** | 20ms | Seeded PRNG reproducibility, integer ranges, float distributions |
 | `src/shared/daily.test.ts` | 5 | **PASSED** | 13ms | UTC date formatting, seed hashing, countdown string generation |
 | `src/server/validation.test.ts` | 5 | **PASSED** | 14ms | Server-side score validation, day key check, impossible kill/shot rejection |
-| `src/shared/game/simulation.test.ts` | 10 | **PASSED** | 18ms | Fixed-step simulation, player physics, strafe vectors, ammo/reload, damage |
+| `src/server/leaderboard.test.ts` | 7 | **PASSED** | 11ms | Best-score retention, rank math, top-N listing, TTL, anonymous fallback |
+| `src/server/daily-post.test.ts` | 8 | **PASSED** | 23ms | Daily arena post: first publish, skip-on-existing, mod override, one post per UTC day, highlight/sticky/create failure paths, guide copy |
+| `src/shared/game/simulation.test.ts` | 11 | **PASSED** | 18ms | Fixed-step simulation, player physics, strafe vectors, ammo/reload, damage |
 | `src/shared/session.test.ts` | 2 | **PASSED** | 67ms | Complete 12-step session lifecycle + two-client deterministic seed equivalence |
 | `src/shared/game/scoring.test.ts` | 4 | **PASSED** | 5ms | Canonical scoring formula, accuracy multiplier, clear bonuses |
 | `src/shared/game/arena.test.ts` | 3 | **PASSED** | 141ms | BSP procedural arena generation, spawn placement, floor connectivity |
@@ -31,8 +33,9 @@ Ran **8 test suites** with **38 passed tests** (0 failed):
 | :--- | :---: | :--- | :--- | :--- |
 | `/api/init` | `GET` | Context session | `InitResponse` | Computes UTC day key, fetches personal best, daily rank, active survivors, top-10 leaderboard |
 | `/api/score` | `POST` | `ScoreSubmission` | `ScoreResponse` | Recomputes canonical score server-side from run stats; validates dayKey, duration, kills <= 46, shotsHit <= shotsFired; persists to Redis sorted set with 14-day TTL |
-| `/internal/menu/post-create` | `POST` | Mod Context | Post ID confirmation | Calls `reddit.submitCustomPost()` with today's arena title and `entry: 'splash.html'` |
-| `/internal/triggers/on-app-install` | `POST` | Trigger Context | `{"status":"ok"}` | Confirms app installation in subreddit |
+| `/internal/menu/post-create` | `POST` | Mod Context | Post ID confirmation | Manual override: always publishes a fresh arena post (recoverable after a deleted post) via `publishDailyArenaPost` |
+| `/internal/triggers/on-app-install` | `POST` | Trigger Context | `{"status":"ok"}` | Confirms app installation in subreddit and publishes today's arena post (idempotent) |
+| `/internal/cron/daily-arena-post` | `POST` | Cron Context (`5 0 * * *`) | `PublishDailyPostResult` | Scheduled daily post: skips if `hellshift:daily-post:<dayKey>` exists, otherwise publishes + highlights (`EVENT`, expires next UTC midnight) + pins how-to-play comment |
 | `/api/health` | `GET` | None | `{"status":"ok"}` | Uptime ping |
 
 ---

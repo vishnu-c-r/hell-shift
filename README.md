@@ -58,6 +58,11 @@ Your final survival score is calculated from deterministic run telemetry:
 ### Automatic Post on Install
 When you install HELL SHIFT onto your subreddit, the app automatically publishes today's interactive arena post to your community.
 
+### Automatic Daily Posts
+HELL SHIFT schedules its own daily arena post. Every day at **00:05 UTC**, the app publishes a new post for the new UTC day, adds it to **Community Highlights** with an `EVENT` label that expires at the next reset, and pins a stickied how-to-play comment inside it. No moderator action is required — the community always has a fresh post and a fresh leaderboard.
+
+The scheduled task is idempotent: if today's arena post already exists (for example because a moderator created it manually), the run is skipped, so retries can never produce duplicate posts.
+
 ### Creating New Daily Posts Manually
 Community moderators can publish a fresh arena post at any time:
 1. Navigate to your subreddit's main feed.
@@ -76,6 +81,12 @@ Community moderators can publish a fresh arena post at any time:
 ---
 
 ## Changelog
+
+### v0.0.8 — Self-Running Daily Arena
+
+* **Automatic daily posts**: a scheduled task publishes the new UTC day's arena post every day at 00:05 UTC, so a community never has to post by hand.
+* **Community Highlights + pinned guide**: each daily post is highlighted with an `EVENT` label that expires at the next reset, and a stickied how-to-play comment is added inside it automatically.
+* **Duplicate-safe**: the daily run is idempotent — if today's post already exists, it is reused instead of posting again.
 
 ### v0.0.7 — Portrait Playability
 

@@ -37,6 +37,14 @@
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
   },
+  "scheduler": {
+    "tasks": {
+      "daily-arena-post": {
+        "endpoint": "/internal/cron/daily-arena-post",
+        "cron": "5 0 * * *"
+      }
+    }
+  },
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
