@@ -179,7 +179,7 @@ The interface adapts cleanly across four core viewport formats:
 
 1. **Desktop / Expanded (1280x800)**: Full dual-console HUD, complete telemetry display, keyboard/mouse pointer controls.
 2. **Reddit Feed Inline Card (390x600)**: Compact daily briefing card, countdown timer, active survivor count, and high-visibility "Enter the arena" CTA.
-3. **Mobile Portrait (390x844)**: A "Rotate to Landscape" prompt blocks active runs in portrait (the simulation freezes so nobody dies off-screen); a best-effort `screen.orientation.lock('landscape')` runs first, with the prompt as the fallback on iOS/embedded WebViews. HUD consoles render as one compact row lifted clear of the thumb zones. Touch targets maintain >=44px accessible dimensions.
+3. **Mobile Portrait (390x844)**: Portrait is fully playable — the run never pauses. A best-effort `screen.orientation.lock('landscape')` is requested from the deploy/resume tap (browsers require a gesture, and Reddit's cross-origin iframe usually refuses it), and a compact dismissible hint ("Rotate your phone for a wider view") auto-hides after 6s instead of blocking the arena. HUD consoles render as one compact row lifted clear of the thumb zones. Touch targets maintain >=44px accessible dimensions.
 4. **Mobile Landscape (844x390)**: HUD consoles tuck into the gap between the floating joystick (left) and the Fire/Reload column (right), with maximum screen real estate for the canvas view.
 
 ---

@@ -1365,43 +1365,75 @@ button {
 }
 
 /* ==========================================================================
-   PORTRAIT ROTATE PROMPT
+   PORTRAIT HINT (advisory, never blocks play)
    ========================================================================== */
 
-.hell-rotate-overlay {
+.hell-portrait-hint {
   position: absolute;
-  inset: 0;
-  z-index: 40;
+  top: 64px;
+  left: 50%;
+  z-index: 45;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 24px;
-  text-align: center;
-  background: rgba(9, 5, 4, 0.97);
+  gap: 10px;
+  max-width: min(88%, 340px);
+  padding: 8px 10px 8px 12px;
+  border: 1px solid rgba(255, 106, 61, 0.55);
+  border-radius: 999px;
+  background: rgba(12, 7, 6, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: hell-portrait-hint-in 0.3s ease-out;
+}
+
+.hell-portrait-hint-icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 22px;
+  border: 2px solid var(--bone);
+  border-radius: 3px;
+  animation: hell-rotate-phone 2.4s ease-in-out infinite;
+}
+
+.hell-portrait-hint-text {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  color: var(--bone);
+  text-transform: uppercase;
+}
+
+.hell-portrait-hint-close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 106, 61, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bone);
+  font-size: 0.68rem;
+  line-height: 1;
+  cursor: pointer;
   pointer-events: auto;
 }
 
-.hell-rotate-icon {
-  width: 46px;
-  height: 78px;
-  border: 3px solid var(--bone);
-  border-radius: 9px;
-  position: relative;
-  animation: hell-rotate-phone 1.8s ease-in-out infinite;
+.hell-portrait-hint-close:hover {
+  background: rgba(255, 106, 61, 0.18);
 }
 
-.hell-rotate-icon::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--bone);
-  transform: translateX(-50%);
+@keyframes hell-portrait-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @keyframes hell-rotate-phone {

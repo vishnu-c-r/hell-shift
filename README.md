@@ -77,9 +77,16 @@ Community moderators can publish a fresh arena post at any time:
 
 ## Changelog
 
+### v0.0.7 — Portrait Playability
+
+* **Portrait is fully playable**: the run no longer pauses or blocks when your phone is upright — the arena, joystick and fire controls all keep working.
+* **Rotate hint instead of a wall**: a small, dismissible "rotate for a wider view" note replaces the old full-screen overlay and disappears on its own after a few seconds.
+* **Landscape request moved to the tap**: the orientation lock is now requested from the deploy/resume gesture, the only context browsers allow it in.
+
 ### v0.0.6 — Mobile Controls Overhaul
+
 * **Touch controls**: Floating analog joystick replaces the D-pad; joystick and swipe-to-aim now track fingers independently for true multi-touch.
-* **Orientation**: Automatic landscape lock with a "Rotate to Landscape" fallback prompt that freezes the run on phones.
+* **Orientation**: Best-effort landscape lock with an advisory rotate hint; the run never pauses in portrait.
 * **HUD**: Compact status consoles that never cover the play view on small screens.
 
 ### Version 1.0.0 (Launch Release)

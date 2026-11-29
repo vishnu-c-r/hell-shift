@@ -512,6 +512,42 @@ Production bundle builds cleanly; screenshots refreshed from `dist/client` via t
 
 Play a run from the now-public app (fresh account, Apps directory) to verify the live `/api/score` → Redis → leaderboard path end to end — this also playtests the mobile controls on a real device if done from the Reddit mobile app.
 
+---
+
+## Session 009 — 2026-11-28 — Portrait playability hotfix + hackathon submission audit
+
+### Completed tasks
+
+- **Fixed the "stuck on Rotate to Landscape" blocker** reported from a real device. Root cause: the landscape lock always fails — Reddit serves the game inside a cross-origin iframe, `screen.orientation.lock()` needs a fullscreen/top-level context, and it does not exist at all on iOS. So the portrait overlay plus simulation freeze could trap a player whose WebView never resizes on rotation, making the arena permanently unplayable on the Reddit mobile app.
+  - Removed the blocking overlay and the frame-loop freeze entirely: **portrait is now fully playable**.
+  - Replaced it with a compact, dismissible `.hell-portrait-hint` pill that auto-hides after 6s and never intercepts play input.
+  - `attemptLandscapeLock()` now fires synchronously from the deploy/resume gesture (browsers require a user gesture) instead of only from an effect; rejections stay swallowed.
+- Audited the Devpost submission against the official rules. Findings: story copy is stale (still says virtual D-pads, 39 tests, v0.0.2), there is **no demo video**, and the project page exposes no Try-it-out/demo links. Required items that do pass: app listing, root `README.md` with How to Play, public repo, public subreddit with <200 members (r/Hell_Shift has 1).
+- Reddit-side hackathon prep: replied to both r/Devvit comment threads (the how-to-play question and Kimo_imposta's HP-bar bug report) announcing the v0.0.6 fix; created a fresh arena post (**Day #332 HOLLOW WORKS**, `t3_1y7juod`) and pinned it to community highlights; posted a how-to-play comment on it.
+
+### Files changed
+
+- `src/client/game.tsx` — portrait hint state, `attemptLandscapeLock`, removed freeze + blocking overlay, resume handler
+- `src/client/index.css` — `.hell-portrait-hint*` styles replace `.hell-rotate-overlay/icon/title/sub/note`
+- `tools/smoke-test.js` — portrait asserts hint present + run NOT blocked + joystick live; landscape asserts hint cleared
+- `docs/PROGRESS.md`, `docs/TEST_RESULTS.md`, `docs/AGENT_HANDOFF.md`
+
+### Tests executed
+
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning), 46/46 tests, build ✓
+- `node tools/smoke-test.js` — 8 viewports, 0 console errors, all assertions pass
+- Screenshots 06/07 refreshed and visually inspected (portrait: HUD row, hint pill, arena band, joystick + FIRE/RELOAD all clear)
+
+### Outstanding issues
+
+- **The portrait fix is not live on Reddit** — it needs a v0.0.7 publish; v0.0.6 is the approved public build.
+- Portrait renders the arena letterboxed to its 4:3 projection (the renderer uses a fixed horizontal FOV with vertical scale derived from height). A true portrait projection would need renderer work; letterboxing is the undistorted option.
+- Devpost submission still needs: refreshed story copy, a ≤60s video hosted on YouTube/Vimeo, and confirmation that the app/demo-post links are filled in.
+
+### Next recommended task
+
+Publish v0.0.7 with the portrait fix before the Dec 8 hackathon deadline, then refresh the Devpost story and record the demo video.
+
 
 
 

@@ -268,16 +268,46 @@ async function main() {
     const hasTouchControls = await evalJS('Boolean(document.querySelector(".hell-touch-root"))');
     const hasJoystick = await evalJS('Boolean(document.querySelector(".hell-touch-joystick"))');
     const hasFireBtn = await evalJS('Boolean(document.querySelector(".hell-touch-fire-btn"))');
-    const hasRotatePrompt = await evalJS('Boolean(document.querySelector(".hell-rotate-overlay"))');
+    const hasPortraitHint = await evalJS('Boolean(document.querySelector(".hell-portrait-hint"))');
+    const isBlocked = await evalJS('Boolean(document.querySelector(".hell-rotate-overlay"))');
     console.log(`- Touch Controls Active: ${hasTouchControls}`);
     console.log(`- Virtual Joystick Active: ${hasJoystick}`);
     console.log(`- Touch Fire Button Active: ${hasFireBtn}`);
-    console.log(`- Portrait Rotate Prompt Visible: ${hasRotatePrompt}`);
+    console.log(`- Portrait Hint Visible: ${hasPortraitHint}`);
+    console.log(`- Portrait Run Blocked (must be false): ${isBlocked}`);
     if (!hasTouchControls || !hasJoystick || !hasFireBtn) {
       throw new Error('Touch controls failed to render in mobile portrait');
     }
-    if (!hasRotatePrompt) {
-      throw new Error('Rotate prompt missing in mobile portrait — the run should be blocked');
+    if (!hasPortraitHint) {
+      throw new Error('Portrait hint missing on a phone-sized portrait viewport');
+    }
+    if (isBlocked) {
+      throw new Error('Portrait must never block play — the rotate overlay is back');
+    }
+
+    // The run must keep advancing in portrait (no freeze, no dead controls)
+    const portraitJoystickLive = await evalJS(`(() => {
+      const zone = document.querySelector('.hell-touch-joystick-zone');
+      const knob = document.querySelector('.hell-touch-joystick-knob');
+      if (!zone || !knob) return false;
+      const rect = zone.getBoundingClientRect();
+      const fire = (type, x, y) => zone.dispatchEvent(new PointerEvent(type, {
+        pointerId: 11,
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: x,
+        clientY: y,
+        bubbles: true,
+      }));
+      fire('pointerdown', rect.left + 60, rect.top + 60);
+      fire('pointermove', rect.left + 60, rect.top + 20);
+      const moved = knob.style.transform !== '';
+      fire('pointerup', rect.left + 60, rect.top + 20);
+      return moved;
+    })()`);
+    console.log(`- Joystick Works In Portrait: ${portraitJoystickLive}`);
+    if (!portraitJoystickLive) {
+      throw new Error('Joystick is unresponsive in portrait — the run is not playable');
     }
 
     await takeScreenshot('06_mobile_touch_portrait');
@@ -292,10 +322,10 @@ async function main() {
     });
     await sleep(600);
 
-    const rotateCleared = await evalJS('!document.querySelector(".hell-rotate-overlay")');
-    console.log(`- Rotate Prompt Cleared in Landscape: ${rotateCleared}`);
-    if (!rotateCleared) {
-      throw new Error('Rotate prompt did not clear after switching to landscape');
+    const hintCleared = await evalJS('!document.querySelector(".hell-portrait-hint")');
+    console.log(`- Portrait Hint Cleared in Landscape: ${hintCleared}`);
+    if (!hintCleared) {
+      throw new Error('Portrait hint did not clear after switching to landscape');
     }
 
     // Drag the joystick to verify analog pointer tracking

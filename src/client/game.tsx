@@ -42,18 +42,19 @@ export const GameApp = () => {
       window.matchMedia('(pointer: coarse)').matches
   );
 
-  // Portrait fallback for mobile: attempt a landscape lock while a run is
-  // active, and block the run with a rotate prompt when the platform
-  // refuses (iOS Safari and embedded WebViews cannot lock orientation).
+  // Portrait handling for mobile: we still ask the platform for a landscape
+  // lock, but that request is refused inside Reddit's cross-origin iframe and
+  // does not exist at all on iOS — so portrait has to stay playable. A short,
+  // dismissible hint replaces the old blocking overlay and the run never pauses.
   const [isPortrait, setIsPortrait] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-  const rotateBlocked =
-    isTouchDevice && view === 'playing' && isPortrait && isSmallScreen;
-  const rotateBlockedRef = useRef(false);
-
-  useEffect(() => {
-    rotateBlockedRef.current = rotateBlocked;
-  }, [rotateBlocked]);
+  const [portraitHintDismissed, setPortraitHintDismissed] = useState(false);
+  const showPortraitHint =
+    isTouchDevice &&
+    view === 'playing' &&
+    isPortrait &&
+    isSmallScreen &&
+    !portraitHintDismissed;
 
   useEffect(() => {
     if (!isTouchDevice) return;
@@ -73,18 +74,30 @@ export const GameApp = () => {
     };
   }, [isTouchDevice]);
 
-  useEffect(() => {
-    if (!isTouchDevice || view !== 'playing') return;
+  // Ask for landscape synchronously from a user gesture where possible:
+  // browsers only honour the lock inside a gesture or a fullscreen context, so
+  // the deploy/resume click is the best chance we get.
+  const attemptLandscapeLock = useCallback(() => {
+    if (!isTouchDevice) return;
     try {
-      // Best effort: only succeeds where the platform allows it (typically
-      // Chromium in fullscreen). Failures are swallowed — the portrait
-      // rotate prompt is the fallback.
-      void screen.orientation.lock('landscape').catch(() => {
-        // Orientation lock rejected; rotate prompt takes over.
-      });
+      const orientation = screen.orientation;
+      const lock = orientation?.lock;
+      if (typeof lock === 'function') {
+        const request = lock.call(orientation, 'landscape');
+        if (request && typeof request.catch === 'function') {
+          void request.catch(() => {
+            // Rejected inside the Reddit iframe; portrait stays playable.
+          });
+        }
+      }
     } catch {
       // Orientation lock unsupported (iOS / embedded WebView).
     }
+  }, [isTouchDevice]);
+
+  useEffect(() => {
+    if (!isTouchDevice || view !== 'playing') return;
+    attemptLandscapeLock();
     return () => {
       try {
         screen.orientation.unlock();
@@ -92,7 +105,15 @@ export const GameApp = () => {
         // Nothing was locked.
       }
     };
-  }, [isTouchDevice, view]);
+  }, [attemptLandscapeLock, isTouchDevice, view]);
+
+  // The hint is informational only: hide it after a few seconds so it never
+  // sits on top of the play area.
+  useEffect(() => {
+    if (!showPortraitHint) return;
+    const timer = window.setTimeout(() => setPortraitHintDismissed(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, [showPortraitHint]);
 
   const handleToggleAudio = useCallback(() => {
     const next = sound.toggleMute();
@@ -175,8 +196,9 @@ export const GameApp = () => {
     setRunSummary(null);
     accumulatorRef.current = 0;
     lastTimeRef.current = performance.now();
+    attemptLandscapeLock();
     setView('playing');
-  }, [initData]);
+  }, [attemptLandscapeLock, initData]);
 
   // Submit score to server if finished
   const submitScore = useCallback(
@@ -238,13 +260,6 @@ export const GameApp = () => {
 
       const current = gameStateRef.current;
       if (current && current.status === 'playing') {
-        // Freeze the run while the rotate prompt is up so nobody dies off-screen.
-        if (rotateBlockedRef.current) {
-          accumulatorRef.current = 0;
-          animFrameRef.current = requestAnimationFrame(loop);
-          return;
-        }
-
         accumulatorRef.current += frameDelta;
         let steps = 0;
         while (
@@ -623,17 +638,21 @@ export const GameApp = () => {
             />
           )}
 
-          {/* Portrait fallback: block the run until the device is landscape */}
-          {rotateBlocked && (
-            <div className="hell-rotate-overlay" role="status">
-              <div className="hell-rotate-icon" aria-hidden="true" />
-              <div className="hell-rotate-title">Rotate to Landscape</div>
-              <div className="hell-rotate-sub">
-                Turn your device sideways to enter the arena
-              </div>
-              <div className="hell-rotate-note">
-                Run frozen — the arena waits for you
-              </div>
+          {/* Portrait hint: advisory only — the run keeps going */}
+          {showPortraitHint && (
+            <div className="hell-portrait-hint" role="status">
+              <span className="hell-portrait-hint-icon" aria-hidden="true" />
+              <span className="hell-portrait-hint-text">
+                Rotate your phone for a wider view — you can keep playing
+              </span>
+              <button
+                type="button"
+                className="hell-portrait-hint-close"
+                onClick={() => setPortraitHintDismissed(true)}
+                aria-label="Dismiss rotate hint"
+              >
+                ✕
+              </button>
             </div>
           )}
         </>
@@ -653,7 +672,10 @@ export const GameApp = () => {
       {/* Pause Menu */}
       {view === 'paused' && (
         <PauseMenu
-          onResume={() => setView('playing')}
+          onResume={() => {
+            attemptLandscapeLock();
+            setView('playing');
+          }}
           onRestart={handleStartRun}
           onQuit={() => setView('briefing')}
           crtEnabled={crtEnabled}
