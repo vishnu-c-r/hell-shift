@@ -5,6 +5,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { InitResponse } from '../shared/api';
 import { formatCountdown } from '../shared/daily';
+import { isTouchInputDevice, requestLandscapeOrientation } from './orientation';
 
 const Splash = () => {
   const [init, setInit] = useState<InitResponse | null>(null);
@@ -73,6 +74,7 @@ const Splash = () => {
           type="button"
           disabled={!init}
           onClick={(event) => {
+            if (isTouchInputDevice()) requestLandscapeOrientation();
             try {
               requestExpandedMode(event.nativeEvent, 'game');
             } catch {

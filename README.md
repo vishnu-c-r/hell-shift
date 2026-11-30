@@ -25,7 +25,7 @@ Every day at 00:00 UTC, a brand-new industrial maze is procedurally generated fr
 
 1. **Enter the Arena**: In the inline Reddit post card, review today's arena name and reset countdown, then click **Enter the arena** to expand to full screen.
 2. **Review the Briefing**: Check the sector map and telemetry, then deploy into the maze.
-3. **Survive 5 Waves**: You have 180 seconds to survive 46 melee-charging Husks across 5 escalating waves.
+3. **Survive 5 Waves**: You have 180 seconds to survive 66 melee-charging Husks across 5 escalating waves.
 4. **Scavenge & Manage Resources**: Pick up health packs (+25 HP) and buckshot ammo (+24 rounds) placed throughout the maze.
 5. **Use Blast Doors Strategically**: Approach blast doors and press `[E]` to open them. Doors auto-cycle closed after 4.5 seconds to help you trap swarms or escape danger.
 
@@ -46,7 +46,7 @@ Every day at 00:00 UTC, a brand-new industrial maze is procedurally generated fr
 
 Your final survival score is calculated from deterministic run telemetry:
 
-* **Demonic Kills**: +100 PTS per Husk eliminated (up to 4,600 PTS).
+* **Demonic Kills**: +100 PTS per Husk eliminated (up to 6,600 PTS).
 * **Time Remaining**: +5 PTS for every second remaining on the clock.
 * **Ballistic Accuracy**: Up to +250 PTS scaled to hit ratio.
 * **Full Sector Purge**: +1,000 PTS victory bonus for clearing all 5 waves.
@@ -81,6 +81,11 @@ Community moderators can publish a fresh arena post at any time:
 ---
 
 ## Changelog
+
+### v0.0.11 — Landscape Launch & Bigger Swarms
+
+* **Landscape on mobile**: entering the arena now asks for orientation/fullscreen from the tap, then rotates the entire game stage 90° on touch devices held in portrait — phones and tablets — so the arena opens as a landscape view even inside Reddit's WebView. The blocking rotate prompt is gone and the game stays playable in either physical orientation.
+* **More enemies**: the five waves now send 7 / 10 / 13 / 16 / 20 Husks (66 total, up from 46), with two extra ammo and health pickups to support the larger swarms. Kill caps, score maximum, briefing, scorecards and UI copy all use the shared wave total.
 
 ### v0.0.10 — Mod Menu Response Fix
 

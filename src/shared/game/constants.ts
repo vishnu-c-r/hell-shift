@@ -30,7 +30,7 @@ export const PLAYER_TURN_SPEED = 2.65;
 export const RUN_DURATION_SECONDS = 180;
 export const RUN_DURATION_MS = RUN_DURATION_SECONDS * 1000;
 
-export const WAVE_COUNTS = [5, 7, 9, 11, 14] as const;
+export const WAVE_COUNTS = [7, 10, 13, 16, 20] as const;
 export const WAVE_COUNT_TOTAL = WAVE_COUNTS.reduce(
   (total, count) => total + count,
   0

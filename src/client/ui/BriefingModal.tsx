@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { formatCountdown } from '../../shared/daily';
+import { WAVE_COUNT_TOTAL } from '../../shared/game/constants';
 import type { BriefingModalProps } from './types';
 
 const MODULE_LOAD_TIME_MS = Date.now();
@@ -54,7 +55,7 @@ export const BriefingModal: FC<BriefingModalProps> = ({
           <ul className="hell-briefing-list">
             <li>
               <span className="hell-bullet">[01]</span>
-              <strong>Survive 5 escalating waves of Husks</strong> (46 hostiles total).
+              <strong>Survive 5 escalating waves of Husks</strong> ({WAVE_COUNT_TOTAL} hostiles total).
             </li>
             <li>
               <span className="hell-bullet">[02]</span>

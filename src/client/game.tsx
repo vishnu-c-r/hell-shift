@@ -29,40 +29,30 @@ import { TouchControls } from './ui/TouchControls';
 import type { GameView } from './ui/types';
 import { createRenderer, type Renderer } from './render/renderer';
 import { sound } from './audio/sound';
+import {
+  isTouchInputDevice,
+  requestLandscapeOrientation,
+  unlockLandscapeOrientation,
+} from './orientation';
 
 export const GameApp = () => {
   const [view, setView] = useState<GameView>('briefing');
   const [initData, setInitData] = useState<InitResponse | null>(null);
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [audioMuted, setAudioMuted] = useState<boolean>(() => sound.isMuted());
-  const [isTouchDevice] = useState(
-    () =>
-      'ontouchstart' in window ||
-      navigator.maxTouchPoints > 0 ||
-      window.matchMedia('(pointer: coarse)').matches
-  );
+  const [isTouchDevice] = useState(isTouchInputDevice);
 
-  // Portrait handling for mobile: we still ask the platform for a landscape
-  // lock, but that request is refused inside Reddit's cross-origin iframe and
-  // does not exist at all on iOS — so portrait has to stay playable. A short,
-  // dismissible hint replaces the old blocking overlay and the run never pauses.
+  // Reddit's expanded WebView exposes no orientation API, and its iframe
+  // rejects screen.orientation.lock(). On any touch device held in portrait —
+  // phone or tablet — rotate the whole stage 90°, so the arena still opens as
+  // a landscape frame.
   const [isPortrait, setIsPortrait] = useState(false);
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
-  const [portraitHintDismissed, setPortraitHintDismissed] = useState(false);
-  const showPortraitHint =
-    isTouchDevice &&
-    view === 'playing' &&
-    isPortrait &&
-    isSmallScreen &&
-    !portraitHintDismissed;
+  const shouldRotateStage = isTouchDevice && isPortrait;
 
   useEffect(() => {
     if (!isTouchDevice) return;
     const sync = () => {
       setIsPortrait(window.matchMedia('(orientation: portrait)').matches);
-      setIsSmallScreen(
-        Math.min(window.innerWidth, window.innerHeight) <= 600
-      );
     };
     sync();
     const mediaQuery = window.matchMedia('(orientation: portrait)');
@@ -74,46 +64,7 @@ export const GameApp = () => {
     };
   }, [isTouchDevice]);
 
-  // Ask for landscape synchronously from a user gesture where possible:
-  // browsers only honour the lock inside a gesture or a fullscreen context, so
-  // the deploy/resume click is the best chance we get.
-  const attemptLandscapeLock = useCallback(() => {
-    if (!isTouchDevice) return;
-    try {
-      const orientation = screen.orientation;
-      const lock = orientation?.lock;
-      if (typeof lock === 'function') {
-        const request = lock.call(orientation, 'landscape');
-        if (request && typeof request.catch === 'function') {
-          void request.catch(() => {
-            // Rejected inside the Reddit iframe; portrait stays playable.
-          });
-        }
-      }
-    } catch {
-      // Orientation lock unsupported (iOS / embedded WebView).
-    }
-  }, [isTouchDevice]);
-
-  useEffect(() => {
-    if (!isTouchDevice || view !== 'playing') return;
-    attemptLandscapeLock();
-    return () => {
-      try {
-        screen.orientation.unlock();
-      } catch {
-        // Nothing was locked.
-      }
-    };
-  }, [attemptLandscapeLock, isTouchDevice, view]);
-
-  // The hint is informational only: hide it after a few seconds so it never
-  // sits on top of the play area.
-  useEffect(() => {
-    if (!showPortraitHint) return;
-    const timer = window.setTimeout(() => setPortraitHintDismissed(true), 6000);
-    return () => window.clearTimeout(timer);
-  }, [showPortraitHint]);
+  useEffect(() => unlockLandscapeOrientation, []);
 
   const handleToggleAudio = useCallback(() => {
     const next = sound.toggleMute();
@@ -196,9 +147,9 @@ export const GameApp = () => {
     setRunSummary(null);
     accumulatorRef.current = 0;
     lastTimeRef.current = performance.now();
-    attemptLandscapeLock();
+    if (isTouchDevice) requestLandscapeOrientation();
     setView('playing');
-  }, [attemptLandscapeLock, initData]);
+  }, [initData, isTouchDevice]);
 
   // Submit score to server if finished
   const submitScore = useCallback(
@@ -567,7 +518,9 @@ export const GameApp = () => {
 
   return (
     <div
-      className={`hell-game-viewport ${isTouchDevice ? 'has-touch-controls' : ''}`}
+      className={`hell-game-viewport ${isTouchDevice ? 'has-touch-controls' : ''} ${
+        shouldRotateStage ? 'rotate-landscape' : ''
+      }`}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -638,23 +591,6 @@ export const GameApp = () => {
             />
           )}
 
-          {/* Portrait hint: advisory only — the run keeps going */}
-          {showPortraitHint && (
-            <div className="hell-portrait-hint" role="status">
-              <span className="hell-portrait-hint-icon" aria-hidden="true" />
-              <span className="hell-portrait-hint-text">
-                Rotate your phone for a wider view — you can keep playing
-              </span>
-              <button
-                type="button"
-                className="hell-portrait-hint-close"
-                onClick={() => setPortraitHintDismissed(true)}
-                aria-label="Dismiss rotate hint"
-              >
-                ✕
-              </button>
-            </div>
-          )}
         </>
       )}
 
@@ -673,7 +609,7 @@ export const GameApp = () => {
       {view === 'paused' && (
         <PauseMenu
           onResume={() => {
-            attemptLandscapeLock();
+            if (isTouchDevice) requestLandscapeOrientation();
             setView('playing');
           }}
           onRestart={handleStartRun}

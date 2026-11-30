@@ -8,7 +8,7 @@
 
 ## 1. Unit & Integration Test Suite (`npm test`)
 
-Latest verification (2026-11-30): ran **11 test suites** with **57 passed tests** (0 failed):
+Latest verification (2026-11-30): ran **12 test suites** with **62 passed tests** (0 failed):
 
 | Suite | Tests | Status | Execution Time | Description |
 | :--- | :---: | :---: | :---: | :--- |
@@ -23,8 +23,9 @@ Latest verification (2026-11-30): ran **11 test suites** with **57 passed tests*
 | `src/shared/game/scoring.test.ts` | 4 | **PASSED** | 5ms | Canonical scoring formula, accuracy multiplier, clear bonuses |
 | `src/shared/game/arena.test.ts` | 3 | **PASSED** | 141ms | BSP procedural arena generation, spawn placement, floor connectivity |
 | `src/shared/game/raycast.test.ts` | 5 | **PASSED** | 5ms | DDA wall raycasting, distance correction, circle collision and slide |
+| `src/client/orientation.test.ts` | 5 | **PASSED** | 86ms | Best-effort landscape lock, fullscreen rejection fallback, no-API safety, touch detection |
 
-**Total Unit Test Time**: 1.58s
+**Total Unit Test Time**: 0.73s
 
 ---
 
@@ -33,7 +34,7 @@ Latest verification (2026-11-30): ran **11 test suites** with **57 passed tests*
 | Endpoint | Method | Input Contract | Response Contract | Validation Logic |
 | :--- | :---: | :--- | :--- | :--- |
 | `/api/init` | `GET` | Context session | `InitResponse` | Computes UTC day key, fetches personal best, daily rank, active survivors, top-10 leaderboard |
-| `/api/score` | `POST` | `ScoreSubmission` | `ScoreResponse` | Recomputes canonical score server-side from run stats; validates dayKey, duration, kills <= 46, shotsHit <= shotsFired; persists to Redis sorted set with 14-day TTL |
+| `/api/score` | `POST` | `ScoreSubmission` | `ScoreResponse` | Recomputes canonical score server-side from run stats; validates dayKey, duration, kills <= 66, shotsHit <= shotsFired; persists to Redis sorted set with 14-day TTL |
 | `/internal/menu/post-create` | `POST` | Mod Context | Devvit `UiResponse` (`navigateTo` / `showToast`) only | Manual override: always publishes a fresh arena post (recoverable after a deleted post) via `publishDailyArenaPost`; success/failure is reported through a toast without invalid extra keys |
 | `/internal/triggers/on-app-install` | `POST` | Trigger Context | `{"status":"ok"}` | Confirms app installation in subreddit and publishes today's arena post (idempotent) |
 | `/internal/cron/daily-arena-post` | `POST` | Cron Context (`5 0 * * *`) | `PublishDailyPostResult` | Scheduled daily post: skips if `hellshift:daily-post:<dayKey>` exists, otherwise publishes + highlights (`EVENT`, expires next UTC midnight) + pins how-to-play comment |
@@ -52,8 +53,8 @@ Ran via automated Chromium CDP runner (`tools/smoke-test.js`):
 | **TC-03** | Leaderboard Modal | 1280x800 | Daily standings table, operator highlight badge, top ranks | **PASS** | `docs/screenshots/03_leaderboard_modal.png` |
 | **TC-04** | Combat Loop & HUD | 1280x800 | 2.5D DDA raycaster, wall textures, radar minimap, firing | **PASS** | `docs/screenshots/04_gameplay_hud.png` |
 | **TC-05** | Pause Screen | 1280x800 | Shift suspended modal, CRT scanline toggle, resume button | **PASS** | `docs/screenshots/05_pause_menu.png` |
-| **TC-06** | Mobile Portrait | 390x844 | Portrait is playable (run never blocks); advisory rotate hint renders and auto-dismisses; analog joystick responds to pointer drag; aim swipe zone, 80x80px Fire button | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
-| **TC-07** | Mobile Landscape | 844x390 | Rotate hint clears, joystick pointer-drag tracking, HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
+| **TC-06** | Mobile Portrait | 390x844 | Stage auto-rotates into a landscape frame; run never blocks; analog joystick responds to pointer drag; aim swipe zone, 80x80px Fire button | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
+| **TC-07** | Mobile Landscape | 844x390 | Rotated stage clears after device rotation; joystick pointer-drag tracking, HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
 | **TC-08** | Mobile Reddit Feed | 390x600 | Inline feed card responsiveness in mobile iframe | **PASS** | `docs/screenshots/08_reddit_feed_mobile.png` |
 
 - **Console Errors Detected**: `0`

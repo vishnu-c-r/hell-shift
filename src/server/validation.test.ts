@@ -44,7 +44,7 @@ describe('Server Score Validation & Anti-Tampering', () => {
     const impossibleKills = {
       dayKey: currentDay,
       score: 99999,
-      kills: 100, // max is 46
+      kills: 100, // max is the shared wave total (66)
       shotsFired: 100,
       shotsHit: 100,
       durationMs: 50000,

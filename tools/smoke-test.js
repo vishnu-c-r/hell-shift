@@ -268,18 +268,18 @@ async function main() {
     const hasTouchControls = await evalJS('Boolean(document.querySelector(".hell-touch-root"))');
     const hasJoystick = await evalJS('Boolean(document.querySelector(".hell-touch-joystick"))');
     const hasFireBtn = await evalJS('Boolean(document.querySelector(".hell-touch-fire-btn"))');
-    const hasPortraitHint = await evalJS('Boolean(document.querySelector(".hell-portrait-hint"))');
+    const stageRotated = await evalJS('document.querySelector(".hell-game-viewport").classList.contains("rotate-landscape")');
     const isBlocked = await evalJS('Boolean(document.querySelector(".hell-rotate-overlay"))');
     console.log(`- Touch Controls Active: ${hasTouchControls}`);
     console.log(`- Virtual Joystick Active: ${hasJoystick}`);
     console.log(`- Touch Fire Button Active: ${hasFireBtn}`);
-    console.log(`- Portrait Hint Visible: ${hasPortraitHint}`);
+    console.log(`- Landscape Stage Active In Portrait: ${stageRotated}`);
     console.log(`- Portrait Run Blocked (must be false): ${isBlocked}`);
     if (!hasTouchControls || !hasJoystick || !hasFireBtn) {
       throw new Error('Touch controls failed to render in mobile portrait');
     }
-    if (!hasPortraitHint) {
-      throw new Error('Portrait hint missing on a phone-sized portrait viewport');
+    if (!stageRotated) {
+      throw new Error('Portrait viewport did not auto-rotate the game stage to landscape');
     }
     if (isBlocked) {
       throw new Error('Portrait must never block play — the rotate overlay is back');
@@ -322,10 +322,10 @@ async function main() {
     });
     await sleep(600);
 
-    const hintCleared = await evalJS('!document.querySelector(".hell-portrait-hint")');
-    console.log(`- Portrait Hint Cleared in Landscape: ${hintCleared}`);
-    if (!hintCleared) {
-      throw new Error('Portrait hint did not clear after switching to landscape');
+    const stageUpright = await evalJS('!document.querySelector(".hell-game-viewport").classList.contains("rotate-landscape")');
+    console.log(`- Landscape Stage Upright After Device Rotation: ${stageUpright}`);
+    if (!stageUpright) {
+      throw new Error('The rotated stage did not clear after switching to landscape');
     }
 
     // Drag the joystick to verify analog pointer tracking

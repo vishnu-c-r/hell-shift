@@ -254,6 +254,18 @@ button {
   background: #000;
 }
 
+/* Reddit's WebView cannot lock device orientation. Rotate the whole stage on
+   any touch device held in portrait so the run opens as a landscape arena. */
+.hell-game-viewport.rotate-landscape {
+  position: fixed;
+  left: calc((100vw - 100vh) / 2);
+  top: calc((100vh - 100vw) / 2);
+  width: 100vh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: center;
+}
+
 .hell-game-canvas {
   position: absolute;
   top: 0;
@@ -1365,113 +1377,6 @@ button {
 }
 
 /* ==========================================================================
-   PORTRAIT HINT (advisory, never blocks play)
-   ========================================================================== */
-
-.hell-portrait-hint {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  z-index: 45;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(88%, 340px);
-  padding: 8px 10px 8px 12px;
-  border: 1px solid rgba(255, 106, 61, 0.55);
-  border-radius: 999px;
-  background: rgba(12, 7, 6, 0.92);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-  transform: translateX(-50%);
-  pointer-events: none;
-  animation: hell-portrait-hint-in 0.3s ease-out;
-}
-
-.hell-portrait-hint-icon {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 22px;
-  border: 2px solid var(--bone);
-  border-radius: 3px;
-  animation: hell-rotate-phone 2.4s ease-in-out infinite;
-}
-
-.hell-portrait-hint-text {
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  line-height: 1.35;
-  color: var(--bone);
-  text-transform: uppercase;
-}
-
-.hell-portrait-hint-close {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid rgba(255, 106, 61, 0.5);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--bone);
-  font-size: 0.68rem;
-  line-height: 1;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.hell-portrait-hint-close:hover {
-  background: rgba(255, 106, 61, 0.18);
-}
-
-@keyframes hell-portrait-hint-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -6px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-@keyframes hell-rotate-phone {
-  0%,
-  15% {
-    transform: rotate(0deg);
-  }
-  55%,
-  85% {
-    transform: rotate(90deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-.hell-rotate-title {
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  color: var(--ember);
-  text-transform: uppercase;
-}
-
-.hell-rotate-sub {
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  color: var(--bone);
-}
-
-.hell-rotate-note {
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  color: #8d7462;
-  text-transform: uppercase;
-}
-
-/* ==========================================================================
    RESPONSIVENESS & ACCESSIBILITY
    ========================================================================== */
 
@@ -1547,6 +1452,14 @@ button {
     left: 14px;
     right: 14px;
   }
+}
+
+/* The rotated stage is visually landscape even while the media query above
+   still matches the physical phone viewport. */
+.hell-game-viewport.rotate-landscape.has-touch-controls .hell-hud-bottombar {
+  bottom: 14px;
+  left: 175px;
+  right: 115px;
 }
 
 @media (prefers-reduced-motion: reduce) {

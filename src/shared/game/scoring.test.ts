@@ -34,7 +34,7 @@ describe('scoring', () => {
   });
 
   it('matches the documented maximum', () => {
-    expect(MAX_SCORE).toBe(6_750);
+    expect(MAX_SCORE).toBe(8_750);
     expect(
       calculateScore({
         kills: WAVE_COUNT_TOTAL,

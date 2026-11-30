@@ -662,3 +662,45 @@ Production Devvit bundle and source bundle are clean. v0.0.9 is approved and pub
 ### Next recommended task
 
 After v0.0.10 is approved, confirm no `wrong UiResponse` errors after a menu action in `r/hell_shift_dev`, then check the Day #335 cron post at 00:05 UTC.
+
+---
+
+## Session 013 — 2026-11-30 — Landscape launch and larger swarms
+
+### Completed tasks
+
+- Addressed the report that HELL SHIFT did not open in landscape like other mobile Reddit games. Research confirmed Devvit Web exposes no orientation option: expanded mode is full-screen on mobile, but `screen.orientation.lock()` is rejected inside the Reddit iframe and does not exist on iOS. Added a best-effort orientation/fullscreen request from the real user tap (splash CTA, deploy and resume), then a deterministic CSS fallback that rotates the entire game stage 90° on **any touch device** held in portrait — phones **and tablets**. Removed the old advisory rotate hint entirely; physical portrait remains fully playable and the stage rights itself when the device reports landscape.
+- Updated touch input to read pointer `offsetX/offsetY` instead of `clientX/Y` minus the bounding rect, because the rotated stage's rect describes the unrotated box. Browser smoke test verifies the joystick still tracks correctly in both orientations.
+- Increased enemy pressure deterministically: waves are now 7 / 10 / 13 / 16 / 20 (**66 total**, up from 46) and pickups increased from 4 to 6 (three health, three ammo). Briefing, scorecard, kill caps, score maximum, server validation and docs now derive from `WAVE_COUNT_TOTAL`; no hard-coded 46 remains in gameplay copy.
+- Added `src/client/orientation.test.ts` (5 tests) for orientation lock, fullscreen rejection fallback, no-API safety, unlock and touch detection. Updated the documented maximum score test to 8,750 and the smoke harness to assert auto-rotation instead of the removed hint.
+
+### Files changed
+
+- `src/client/orientation.ts` (new) — touch detection and best-effort landscape request/release
+- `src/client/orientation.test.ts` (new) — 5 unit tests
+- `src/client/game.tsx`, `src/client/splash.tsx`, `src/client/index.css`, `src/client/ui/TouchControls.tsx`
+- `src/client/ui/BriefingModal.tsx`, `src/client/ui/GameOverModal.tsx`
+- `src/shared/game/constants.ts`, `src/shared/game/arena.ts`, `src/shared/game/scoring.test.ts`, `src/server/validation.test.ts`
+- `tools/smoke-test.js`, `README.md`, `docs/GAME_DESIGN.md`, `docs/PROGRESS.md`, `docs/TEST_RESULTS.md`, `docs/DEVPOST_STORY_DRAFT.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/AGENT_HANDOFF.md`
+- Refreshed `docs/screenshots/02_briefing_modal.png`, `06_mobile_touch_portrait.png`, `07_mobile_landscape.png`
+
+### Tests executed
+
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **62/62 tests across 12 suites**, build ✓, `check:source` ✓ (102 files, 7.4 MB)
+- `node tools/smoke-test.js` — **8 viewports, 0 console errors, 0 runtime errors**. New assertions confirm the stage auto-rotates in portrait, clears in landscape, and the joystick tracks in both.
+
+### Build status
+
+Production client/server bundles are clean. Changes are ready for a new public publish as v0.0.11 once the current v0.0.10 review state allows another upload.
+
+### Outstanding issues
+
+- v0.0.10 was awaiting approval at the start of this session; verify its status before publishing v0.0.11. The landscape/swarm changes are not live until approved.
+- The first fully automatic post is due at 00:05 UTC on 2026-12-01 (Day #335).
+- Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit gameplay session.
+- Devpost story/video/links still need the account that owns HELLSHIFT.
+- Streak/flair bonus not implemented yet (optional hackathon bonus).
+
+### Next recommended task
+
+Commit and push these changes, publish v0.0.11 as Public after checking the v0.0.10 review state, then verify on a real phone that the game opens with the landscape stage and that the new wave count is shown in the briefing.

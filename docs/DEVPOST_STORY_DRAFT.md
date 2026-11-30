@@ -21,12 +21,12 @@ The missing piece was distribution. A normal game asks for a download, an instal
 HELL SHIFT is a daily survival FPS that runs inside a Reddit post.
 
 - **One arena, one day.** The UTC date key (`YYYY-MM-DD`) seeds the maze, enemy spawns, and pickups. Every player gets the same run for 24 hours.
-- **Five escalating waves.** Survive 46 melee-charging Husks in 180 seconds while managing a 12-shell magazine, scavenging buckshot, and using blast doors to split the swarm.
+- **Five escalating waves.** Survive 66 melee-charging Husks in 180 seconds while managing a 12-shell magazine, scavenging buckshot, and using blast doors to split the swarm.
 - **Tactical blast doors.** Press `E` (or tap DOOR on mobile) at corridor chokepoints. Doors hiss open, stay open for 4.5 seconds, then auto-close — useful for trapping a wave or buying an escape route.
 - **Retro combat feel.** A centered double-barreled shotgun with walking sway, recoil kick, screen shake, corridor-strobing muzzle flash, and a pixel-art Marine status face that degrades through five health stages.
 - **Daily leaderboard.** Scores are submitted to a subreddit-scoped Devvit Redis sorted set. Only the best run per user per UTC day counts; scores are recomputed server-side from run telemetry.
 - **One-click sharing.** The game-over screen generates a Markdown scorecard to paste into the thread.
-- **Mobile and desktop.** WASD + pointer-lock mouse on desktop; floating analog joystick, swipe-to-aim, and FIRE / RELOAD / DOOR buttons on touch devices. Portrait is fully playable; a dismissible hint suggests rotating for a wider view, and landscape is requested best-effort from the deploy tap.
+- **Mobile and desktop.** WASD + pointer-lock mouse on desktop; floating analog joystick, swipe-to-aim, and FIRE / RELOAD / DOOR buttons on touch devices. Portrait stays playable, but the stage rotates itself 90° on phones and tablets so the arena opens in a landscape view inside Reddit.
 - **Self-running daily content.** A scheduler publishes the next UTC day's arena post at 00:05 UTC, adds it to Community Highlights with an EVENT label that expires at midnight, and pins a how-to-play comment. The job is idempotent, so a moderator-created post is reused instead of duplicated.
 
 Scoring: +100 per kill, +5 per second remaining, up to +250 for accuracy, and +1,000 for clearing all five waves.
@@ -38,12 +38,12 @@ Scoring: +100 per kill, +5 per second remaining, up to +250 for accuracy, and +1
 - **Procedural Web Audio**: shotgun blasts with a 220 Hz → 35 Hz sub-bass drop, demon roars, damage grunts, and pneumatic door hisses — no external audio files.
 - **Devvit Web backend**: Hono compiled to CommonJS, authenticated Reddit identity, Redis sorted sets with 14-day TTL, a daily scheduler task, and a moderator menu action for manual post creation.
 - **Two-stage post**: a lightweight inline feed card for the daily briefing, and an expanded interactive arena via Devvit's expanded mode.
-- **Verification**: 54 passing Vitest tests, typecheck, lint, production build, source-bundle guard, and an 8-viewport browser smoke harness covering desktop through phone portrait/landscape.
+- **Verification**: 62 passing Vitest tests, typecheck, lint, production build, source-bundle guard, and an 8-viewport browser smoke harness covering desktop through phone portrait/landscape.
 
 ## Challenges we ran into
 
 - **Iframe input quirks.** Pointer lock and mouse events behaved differently in the Reddit iframe; dragging to look could fire the weapon. We decoupled aim from fire, guarded pointer-lock promises, and added drag-threshold fallbacks.
-- **Portrait must never block play.** An early full-screen rotate overlay froze the run on phones. It became a small dismissible hint, and the landscape request now happens only from a user gesture.
+- **Portrait must never block play.** An early full-screen rotate overlay froze the run on phones. It was replaced by a CSS-rotated landscape stage plus a best-effort orientation request from the user's tap, so the game still works inside Reddit's locked portrait WebView.
 - **Daily content had to run unattended.** The scheduler needed idempotency, highlight expiry, and a pinned guide without any moderator action. A stable per-day Redis key makes retries safe.
 - **Publish size.** A large unrelated local installer was being zipped into the Devvit source upload. A `.gitignore`/`sourceIgnores` rule plus a pre-publish size guard reduced the bundle from 288 MB to 7.4 MB.
 - **Determinism across engines.** Removing wall-clock and random calls from gameplay logic kept the client and server calculations identical.

@@ -16,7 +16,7 @@
 - **Daily post scheduler** (`src/server/core/dailyPost.ts` + `scheduler` block in `devvit.json`): a `00:05 UTC` cron (`/internal/cron/daily-arena-post`) publishes the new day's arena post as the app account, highlights it with an `EVENT` label that expires at the next UTC midnight, and adds a stickied how-to-play comment. Idempotent via `hellshift:daily-post:<dayKey>` (14-day TTL): an existing post for the day is reused, never duplicated. Highlight/sticky failures are caught so they can never block the day's content. The mod menu endpoint stays a manual override and the install trigger reuses the same code path. 8 new tests in `src/server/daily-post.test.ts` (first publish, skip-on-existing, manual override, one-post-per-UTC-day, highlight failure, sticky failure, create failure, comment copy).
 - **Publish-size guard** (`tools/source-bundle-report.mjs`, `npm run check:source`, now part of `npm run verify`): two `devvit publish` attempts (v0.0.7 and the first v0.0.8) uploaded and built but failed the S3 source PUT (`Headers Timeout Error`, `ECONNRESET`). Cause: `devvit publish` zips every project file except `.gitignore`/`sourceIgnores` matches, and an untracked 267.8 MB `GoogleDriveSetup.exe` in the project root produced a **288 MB** bundle. `.gitignore` now excludes `*.exe/*.msi/*.dmg/*.iso`, `devvit.json` declares `sourceIgnores`, and the bundle is **7.4 MB / 97 files**. The guard fails above 50 MB total or 20 MB per file, so an oversized bundle can never reach a publish again.
 - **Valid mod menu responses** (`src/server/core/menuUiResponse.ts`): the manual arena-post action returns only Devvit `UiResponse` keys (`navigateTo`, `showToast`). The previous extra `status` key was rejected by Reddit with `wrong UiResponse; unknown key "status"` even though the post was created successfully. 3 new tests in `src/server/menu-ui-response.test.ts` cover published, skipped and failed results.
-- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **57/57 tests across 11 suites**, production build succeeds, source bundle 7.4 MB.
+- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **62/62 tests across 12 suites**, production build succeeds, source bundle 7.4 MB.
 - **Local browser smoke**: `node tools/smoke-test.js` — 8 viewports, canvas + firing interaction verified, 0 console errors.
 - **Live Reddit verification (2026-11-23)**: v0.0.2 uploaded to the Devvit App Directory and installed on `r/Hell_Shift` + `r/hell_shift_dev` (latest version, 10 versions total). Verified in a real browser:
   - Inline splash card renders on `r/Hell_Shift` (arena DEAD AIR, day #327, countdown, CTA).
@@ -45,7 +45,7 @@
 
 ### Tests (latest)
 
-- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 57/57 tests (11 suites), production build, source bundle 7.4 MB.
+- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 62/62 tests (12 suites), production build, source bundle 7.4 MB.
 
 ### Next tasks
 
@@ -184,7 +184,7 @@ The interface adapts cleanly across four core viewport formats:
 
 1. **Desktop / Expanded (1280x800)**: Full dual-console HUD, complete telemetry display, keyboard/mouse pointer controls.
 2. **Reddit Feed Inline Card (390x600)**: Compact daily briefing card, countdown timer, active survivor count, and high-visibility "Enter the arena" CTA.
-3. **Mobile Portrait (390x844)**: Portrait is fully playable — the run never pauses. A best-effort `screen.orientation.lock('landscape')` is requested from the deploy/resume tap (browsers require a gesture, and Reddit's cross-origin iframe usually refuses it), and a compact dismissible hint ("Rotate your phone for a wider view") auto-hides after 6s instead of blocking the arena. HUD consoles render as one compact row lifted clear of the thumb zones. Touch targets maintain >=44px accessible dimensions.
+3. **Mobile Portrait (390x844)**: The arena opens as a landscape frame: a best-effort orientation/fullscreen request fires from the deploy/resume tap, and the whole game stage rotates 90° on touch devices (phones and tablets) while Reddit's WebView stays portrait. Physical portrait remains fully playable with no blocking prompt. HUD consoles render as one compact row lifted clear of the thumb zones. Touch targets maintain >=44px accessible dimensions.
 4. **Mobile Landscape (844x390)**: HUD consoles tuck into the gap between the floating joystick (left) and the Fire/Reload column (right), with maximum screen real estate for the canvas view.
 
 ---
@@ -205,8 +205,8 @@ Executed via headless Chromium (`tools/smoke-test.js`) connecting to local previ
 | **TC-03: Leaderboard Modal** | 1280x800 | Table rendering, user highlight badge, top-3 rank badges | **PASS** | `docs/screenshots/03_leaderboard_modal.png` |
 | **TC-04: Combat Loop & HUD** | 1280x800 & Mobile | Canvas mount, radar minimap, clock countdown, weapon firing | **PASS** | `docs/screenshots/04_gameplay_hud.png` |
 | **TC-05: Pause Screen** | 1280x800 | System suspended modal, CRT toggle, resume button | **PASS** | `docs/screenshots/05_pause_menu.png` |
-| **TC-06: Mobile Controls** | 390x844 | Portrait run stays playable with dismissible rotate hint; joystick, aim swipe zone, Fire (80x80px) & Reload buttons verified | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
-| **TC-07: Mobile Landscape** | 844x390 | Rotate hint clears; joystick pointer-drag tracking; HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
+| **TC-06: Mobile Controls** | 390x844 | Stage auto-rotates to a landscape frame while physically portrait; joystick, aim swipe zone, Fire (80x80px) & Reload buttons verified | **PASS** | `docs/screenshots/06_mobile_touch_portrait.png` |
+| **TC-07: Mobile Landscape** | 844x390 | Rotated stage clears after device rotation; joystick pointer-drag tracking; HUD clears joystick/action columns | **PASS** | `docs/screenshots/07_mobile_landscape.png` |
 | **TC-08: Reddit Mobile Feed** | 390x600 | Inline feed card responsiveness in mobile iframe | **PASS** | `docs/screenshots/08_reddit_feed_mobile.png` |
 
 - **Console Errors Recorded**: `0`
@@ -220,10 +220,10 @@ Executed via headless Chromium (`tools/smoke-test.js`) connecting to local previ
 2. **Deterministic Physics Step**: Implemented 60Hz fixed-step loop (`fixedStep = 1/60`) with frame delta accumulator.
 3. **Server & Redis Backend**:
    - `/api/init`: Reads UTC day cycle, computes player standing, retrieves sorted-set leaderboard with usernames.
-   - `/api/score`: Anti-tampering validator (`src/server/core/validation.ts`) verifies ranges, enforces 46 kill max, verifies ballistics, recomputes canonical score, and persists best daily score to `hellshift:lb:<dayKey>` with 14-day TTL.
+   - `/api/score`: Anti-tampering validator (`src/server/core/validation.ts`) verifies ranges, enforces the shared 66-kill wave cap, verifies ballistics, recomputes canonical score, and persists best daily score to `hellshift:lb:<dayKey>` with 14-day TTL.
    - Moderator post creation endpoint (`/internal/menu/post-create`) and installation trigger wired.
 4. **Integration Testing**:
    - Added `src/shared/session.test.ts` (12-step session lifecycle and two-client determinism test).
    - Added `src/server/validation.test.ts` (anti-cheat score recalculation and forgery rejection).
-   - **Total test coverage: 11 suites, 57 passing tests** (includes 8 scheduler tests in `src/server/daily-post.test.ts` and 3 menu-response tests in `src/server/menu-ui-response.test.ts`).
+   - **Total test coverage: 12 suites, 62 passing tests** (includes 5 landscape-launch tests in `src/client/orientation.test.ts`, 8 scheduler tests in `src/server/daily-post.test.ts` and 3 menu-response tests in `src/server/menu-ui-response.test.ts`).
 

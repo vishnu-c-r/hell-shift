@@ -82,9 +82,10 @@ export const TouchControls: FC<TouchControlsProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       // Mouse pointers keep the desktop drag-to-look path working.
       if (e.pointerType === 'mouse' || knobStateRef.current !== null) return;
-      const rect = zone.getBoundingClientRect();
-      const originX = e.clientX - rect.left;
-      const originY = e.clientY - rect.top;
+      // offsetX/Y stay in the zone's local coordinates even when the whole
+      // game stage is CSS-rotated to simulate landscape inside Reddit.
+      const originX = e.offsetX;
+      const originY = e.offsetY;
       knobStateRef.current = {
         pointerId: e.pointerId,
         originX,
@@ -105,9 +106,8 @@ export const TouchControls: FC<TouchControlsProps> = ({
     const handlePointerMove = (e: PointerEvent) => {
       const state = knobStateRef.current;
       if (!state || e.pointerId !== state.pointerId) return;
-      const rect = zone.getBoundingClientRect();
-      const rawX = e.clientX - rect.left - state.originX;
-      const rawY = e.clientY - rect.top - state.originY;
+      const rawX = e.offsetX - state.originX;
+      const rawY = e.offsetY - state.originY;
       const length = Math.hypot(rawX, rawY);
       const scale = length > JOYSTICK_RADIUS ? JOYSTICK_RADIUS / length : 1;
       state.knobX = rawX * scale;
@@ -158,7 +158,7 @@ export const TouchControls: FC<TouchControlsProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' || lookPointerRef.current !== null) return;
       lookPointerRef.current = e.pointerId;
-      lastLookXRef.current = e.clientX;
+      lastLookXRef.current = e.offsetX;
       try {
         el.setPointerCapture(e.pointerId);
       } catch {
@@ -173,8 +173,8 @@ export const TouchControls: FC<TouchControlsProps> = ({
       ) {
         return;
       }
-      const delta = e.clientX - lastLookXRef.current;
-      lastLookXRef.current = e.clientX;
+      const delta = e.offsetX - lastLookXRef.current;
+      lastLookXRef.current = e.offsetX;
       // Convert pixel delta to turn angle
       callbacksRef.current.onTurnDelta(delta * LOOK_SENSITIVITY);
     };

@@ -15,10 +15,10 @@ You are a shift worker trapped in a hostile industrial arena. The arena changes 
 ## Rules
 
 - Run length: 180 seconds maximum.
-- Waves: 5, 7, 9, 11, 14 enemies (46 total).
+- Waves: 7, 10, 13, 16, 20 enemies (66 total).
 - Player: 100 health, repeater pistol with 12-round magazine and 72 reserve rounds.
 - Enemies: Husks melee-charge the player. Later milestones add ranged and armored variants.
-- Pickups: health (+25) and ammo (+24) are placed deterministically.
+- Pickups: six health (+25) and ammo (+24) pickups are placed deterministically.
 - Death or timeout ends the run. Clearing wave 5 is a victory.
 
 ## Scoring

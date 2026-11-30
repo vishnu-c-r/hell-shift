@@ -4,6 +4,7 @@ import {
   SCORE_PER_KILL,
   SCORE_PER_SECOND_LEFT,
   SCORE_VICTORY_BONUS,
+  WAVE_COUNT_TOTAL,
 } from '../../shared/game/constants';
 import { calculateAccuracy } from '../../shared/game/scoring';
 import type { GameOverModalProps } from './types';
@@ -39,7 +40,7 @@ export const GameOverModal: FC<GameOverModalProps> = ({
     const text = [
       `🔥 HELL SHIFT // ${dayLabel}`,
       `🏆 Score: ${summary.score} PTS${rankLabel}`,
-      `💀 Husks Slain: ${summary.kills}/46 (${statusLabel})`,
+      `💀 Husks Slain: ${summary.kills}/${WAVE_COUNT_TOTAL} (${statusLabel})`,
       `⏱️ Time Left: ${timeSeconds}s`,
       `🎯 Accuracy: ${accuracy}%`,
       `Can you beat my run? Survive the hell today!`,

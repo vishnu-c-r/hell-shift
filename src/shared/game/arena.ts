@@ -414,8 +414,15 @@ const createPickups = (
     (candidate) =>
       !reserved.has(`${candidate.x.toFixed(2)}:${candidate.y.toFixed(2)}`)
   );
-  const points = selectSpreadPoints(available, 4, spawn, 4);
-  const kinds: PickupKind[] = ['health', 'ammo', 'health', 'ammo'];
+  const points = selectSpreadPoints(available, 6, spawn, 4);
+  const kinds: PickupKind[] = [
+    'health',
+    'ammo',
+    'health',
+    'ammo',
+    'health',
+    'ammo',
+  ];
   return points.map((point, index) => ({
     id: index,
     kind: kinds[index] ?? 'health',
