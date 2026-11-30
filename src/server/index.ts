@@ -15,6 +15,10 @@ import type {
 import { getDailyInfo, getUtcDayKey } from '../shared/daily';
 import { publishDailyArenaPost } from './core/dailyPost';
 import {
+  postCreateMenuResponse,
+  type MenuUiResponse,
+} from './core/menuUiResponse';
+import {
   getDailyLeaderboard,
   getUserStanding,
   recordDailyScore,
@@ -122,9 +126,11 @@ app.post('/internal/menu/post-create', async (c) => {
   const subredditName = context.subredditName;
 
   if (!subredditName) {
-    return c.json<ErrorResponse>(
-      { status: 'error', message: 'Missing subreddit context.' },
-      400
+    return c.json<MenuUiResponse>(
+      postCreateMenuResponse({
+        status: 'error',
+        message: 'Missing subreddit context.',
+      })
     );
   }
 
@@ -136,26 +142,7 @@ app.post('/internal/menu/post-create', async (c) => {
     mode: 'manual',
   });
 
-  if (result.status === 'error') {
-    return c.json<ErrorResponse>({ status: 'error', message: result.message }, 500);
-  }
-
-  if (result.status === 'skipped') {
-    return c.json({
-      status: 'exists',
-      postId: result.postId,
-      dayKey: result.dayKey,
-    });
-  }
-
-  return c.json({
-    status: 'success',
-    postId: result.postId,
-    permalink: result.permalink,
-    arenaName: result.arenaName,
-    highlighted: result.highlighted,
-    stickied: result.stickied,
-  });
+  return c.json<MenuUiResponse>(postCreateMenuResponse(result));
 });
 
 app.post('/internal/triggers/on-app-install', async (c) => {

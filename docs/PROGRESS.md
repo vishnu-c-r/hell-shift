@@ -15,7 +15,8 @@
 - **Leaderboard persistence** (`src/server/core/leaderboard.ts`): Redis sorted set `hellshift:lb:<dayKey>` (userId member, 14-day TTL) plus username hash `hellshift:players`. Refactored to a narrow `LeaderboardRedis` structural interface so the logic is unit-testable with an in-memory fake (7 new tests in `src/server/leaderboard.test.ts`: best-score retention, rank math, top-N listing, TTL, anonymous fallback).
 - **Daily post scheduler** (`src/server/core/dailyPost.ts` + `scheduler` block in `devvit.json`): a `00:05 UTC` cron (`/internal/cron/daily-arena-post`) publishes the new day's arena post as the app account, highlights it with an `EVENT` label that expires at the next UTC midnight, and adds a stickied how-to-play comment. Idempotent via `hellshift:daily-post:<dayKey>` (14-day TTL): an existing post for the day is reused, never duplicated. Highlight/sticky failures are caught so they can never block the day's content. The mod menu endpoint stays a manual override and the install trigger reuses the same code path. 8 new tests in `src/server/daily-post.test.ts` (first publish, skip-on-existing, manual override, one-post-per-UTC-day, highlight failure, sticky failure, create failure, comment copy).
 - **Publish-size guard** (`tools/source-bundle-report.mjs`, `npm run check:source`, now part of `npm run verify`): two `devvit publish` attempts (v0.0.7 and the first v0.0.8) uploaded and built but failed the S3 source PUT (`Headers Timeout Error`, `ECONNRESET`). Cause: `devvit publish` zips every project file except `.gitignore`/`sourceIgnores` matches, and an untracked 267.8 MB `GoogleDriveSetup.exe` in the project root produced a **288 MB** bundle. `.gitignore` now excludes `*.exe/*.msi/*.dmg/*.iso`, `devvit.json` declares `sourceIgnores`, and the bundle is **7.4 MB / 97 files**. The guard fails above 50 MB total or 20 MB per file, so an oversized bundle can never reach a publish again.
-- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **54/54 tests across 10 suites**, production build succeeds, source bundle 7.4 MB.
+- **Valid mod menu responses** (`src/server/core/menuUiResponse.ts`): the manual arena-post action returns only Devvit `UiResponse` keys (`navigateTo`, `showToast`). The previous extra `status` key was rejected by Reddit with `wrong UiResponse; unknown key "status"` even though the post was created successfully. 3 new tests in `src/server/menu-ui-response.test.ts` cover published, skipped and failed results.
+- **Verification**: `npm run verify` — typecheck clean, lint 0 errors (1 non-blocking Fast Refresh warning in `splash.tsx`), **57/57 tests across 11 suites**, production build succeeds, source bundle 7.4 MB.
 - **Local browser smoke**: `node tools/smoke-test.js` — 8 viewports, canvas + firing interaction verified, 0 console errors.
 - **Live Reddit verification (2026-11-23)**: v0.0.2 uploaded to the Devvit App Directory and installed on `r/Hell_Shift` + `r/hell_shift_dev` (latest version, 10 versions total). Verified in a real browser:
   - Inline splash card renders on `r/Hell_Shift` (arena DEAD AIR, day #327, countdown, CTA).
@@ -44,13 +45,14 @@
 
 ### Tests (latest)
 
-- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 54/54 tests (10 suites), production build.
+- `npm run verify` — passed: typecheck, lint (1 non-blocking Fast Refresh warning in `splash.tsx`), 57/57 tests (11 suites), production build, source bundle 7.4 MB.
 
 ### Next tasks
 
 - Authenticated score-submission smoke test with a signed-in Reddit session.
-- Confirm the first automated daily post after v0.0.8 is approved (check `devvit logs` around 00:05 UTC and the subreddit feed).
-- Optional: Devpost submission follow-up (user decision). Note: `devvit publish` history — v0.0.3 approved Unlisted (2026-11-25); **v0.0.6 (`--public`, includes mobile overhaul) approved and published 2026-11-28 (Public)**.
+- v0.0.9 is approved, Public and installed in `r/Hell_Shift` (confirmed 2026-11-30). Because approval happened after that day's 00:05 UTC cron window, Day #334 was published through the mod menu; the first fully automatic post should be Day #335 at 00:05 UTC on 2026-12-01.
+- Publish v0.0.10 with the mod-menu response fix and confirm no `wrong UiResponse` log entries after a manual menu action in the dev subreddit.
+- Optional: Devpost submission follow-up (user decision). Note: `devvit publish` history — v0.0.3 approved Unlisted (2026-11-25); **v0.0.6 (`--public`, includes mobile overhaul) approved and published 2026-11-28 (Public)**; **v0.0.9 approved Public 2026-11-30 (scheduler + source-size guard)**.
 - ~~Commit the Session 008 mobile UX overhaul~~ — **DONE:** commit `7df8cab` pushed to `origin/main` (2026-11-27).
 - ~~Ship the mobile fixes in a follow-up version (0.0.6)~~ — **DONE:** v0.0.6 submitted 2026-11-27 with `--public`; **approved and published 2026-11-28 (Public)**.
 - Verify the public install: play a run from a fresh/non-mod account via the Apps directory listing, and confirm the live `/api/score` → Redis → leaderboard path on that session.
@@ -223,5 +225,5 @@ Executed via headless Chromium (`tools/smoke-test.js`) connecting to local previ
 4. **Integration Testing**:
    - Added `src/shared/session.test.ts` (12-step session lifecycle and two-client determinism test).
    - Added `src/server/validation.test.ts` (anti-cheat score recalculation and forgery rejection).
-   - **Total test coverage: 10 suites, 54 passing tests** (includes 8 scheduler tests in `src/server/daily-post.test.ts`).
+   - **Total test coverage: 11 suites, 57 passing tests** (includes 8 scheduler tests in `src/server/daily-post.test.ts` and 3 menu-response tests in `src/server/menu-ui-response.test.ts`).
 

@@ -621,3 +621,44 @@ After v0.0.8 is approved, confirm the first cron post appears (title says the ne
 ### Next recommended task
 
 Sign in to the Devpost account that owns HELLSHIFT, paste the prepared story, attach the YouTube link and app links, then verify v0.0.9 approval and check the first scheduler post at 00:05 UTC.
+
+---
+
+## Session 012 — 2026-11-30 — Live scheduler check and menu response fix
+
+### Completed tasks
+
+- Confirmed v0.0.9 is **approved, Public and live**: `npx devvit view` reports patch 9, visibility 0 (PUBLIC), build OK; `npx devvit list installs` shows v0.0.9 in both `r/Hell_Shift` and `r/hell_shift_dev`.
+- Checked `r/Hell_Shift/new` after 00:05 UTC: no Day #334 post existed because v0.0.9 was approved after the cron window. Created it through the approved mod menu fallback: **Day #334: DEAD AIR** (`t3_1y91in3`), with a stickied how-to-play comment and an `EVENT` Community Highlight. Removed the stale Day #333 highlight and undistinguished its guide so only the current day is promoted.
+- **Found a real v0.0.9 bug in live logs**: `/internal/menu/post-create` published the post correctly but returned `{ status, postId, ... }`; Reddit rejected the extra `status` key with `wrong UiResponse; unknown key "status"`. Fixed by adding `src/server/core/menuUiResponse.ts`, which maps every publish result to only `navigateTo` / `showToast` and reports errors as visible toasts.
+- Added 3 tests in `src/server/menu-ui-response.test.ts` covering published, skipped and failed results, including assertions that no internal keys leak into the response.
+- Updated `README.md` (`about` source) with the v0.0.10 changelog entry, plus `docs/PROGRESS.md`, `docs/TEST_RESULTS.md` and `docs/TECHNICAL_DECISIONS.md` (TD-014).
+
+### Files changed
+
+- `src/server/core/menuUiResponse.ts` — new: `MenuUiResponse` and `postCreateMenuResponse`
+- `src/server/menu-ui-response.test.ts` — new suite (3 tests)
+- `src/server/index.ts` — menu route now returns a valid `UiResponse` instead of internal publish fields
+- `README.md`, `docs/PROGRESS.md`, `docs/TEST_RESULTS.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/AGENT_HANDOFF.md`
+
+### Tests executed
+
+- `npm run verify` — typecheck ✓, lint 0 errors (1 pre-existing Fast Refresh warning in `splash.tsx`), **57/57 tests across 11 suites**, build ✓, `check:source` ✓ (7.4 MB)
+- Live browser checks: Day #334 title, one stickied guide comment, only Day #334 in Community Highlights
+- Live server log stream: captured the invalid `UiResponse` error that motivated the fix
+
+### Build status
+
+Production Devvit bundle and source bundle are clean. v0.0.9 is approved and public; v0.0.10 with the menu response fix is prepared for publication.
+
+### Outstanding issues
+
+- v0.0.10 must be published and approved before the fix is live on Reddit.
+- The first fully automatic post is due at 00:05 UTC on 2026-12-01 (Day #335); Day #334 was a manual fallback because approval landed after the window.
+- Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit gameplay session.
+- Devpost story/video/links still need the account that owns HELLSHIFT.
+- Streak/flair bonus not implemented yet (optional hackathon bonus).
+
+### Next recommended task
+
+Publish v0.0.10 with `--public` to preserve Public visibility, verify patch 10 in `devvit view`, then check the Day #335 cron post at 00:05 UTC and confirm no `wrong UiResponse` errors after a menu action in `r/hell_shift_dev`.

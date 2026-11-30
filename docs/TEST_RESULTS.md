@@ -8,7 +8,7 @@
 
 ## 1. Unit & Integration Test Suite (`npm test`)
 
-Ran **10 test suites** with **54 passed tests** (0 failed):
+Latest verification (2026-11-30): ran **11 test suites** with **57 passed tests** (0 failed):
 
 | Suite | Tests | Status | Execution Time | Description |
 | :--- | :---: | :---: | :---: | :--- |
@@ -17,6 +17,7 @@ Ran **10 test suites** with **54 passed tests** (0 failed):
 | `src/server/validation.test.ts` | 5 | **PASSED** | 14ms | Server-side score validation, day key check, impossible kill/shot rejection |
 | `src/server/leaderboard.test.ts` | 7 | **PASSED** | 11ms | Best-score retention, rank math, top-N listing, TTL, anonymous fallback |
 | `src/server/daily-post.test.ts` | 8 | **PASSED** | 23ms | Daily arena post: first publish, skip-on-existing, mod override, one post per UTC day, highlight/sticky/create failure paths, guide copy |
+| `src/server/menu-ui-response.test.ts` | 3 | **PASSED** | 9ms | Mod menu response uses only `UiResponse` keys for published, skipped and failed posts |
 | `src/shared/game/simulation.test.ts` | 11 | **PASSED** | 18ms | Fixed-step simulation, player physics, strafe vectors, ammo/reload, damage |
 | `src/shared/session.test.ts` | 2 | **PASSED** | 67ms | Complete 12-step session lifecycle + two-client deterministic seed equivalence |
 | `src/shared/game/scoring.test.ts` | 4 | **PASSED** | 5ms | Canonical scoring formula, accuracy multiplier, clear bonuses |
@@ -33,7 +34,7 @@ Ran **10 test suites** with **54 passed tests** (0 failed):
 | :--- | :---: | :--- | :--- | :--- |
 | `/api/init` | `GET` | Context session | `InitResponse` | Computes UTC day key, fetches personal best, daily rank, active survivors, top-10 leaderboard |
 | `/api/score` | `POST` | `ScoreSubmission` | `ScoreResponse` | Recomputes canonical score server-side from run stats; validates dayKey, duration, kills <= 46, shotsHit <= shotsFired; persists to Redis sorted set with 14-day TTL |
-| `/internal/menu/post-create` | `POST` | Mod Context | Post ID confirmation | Manual override: always publishes a fresh arena post (recoverable after a deleted post) via `publishDailyArenaPost` |
+| `/internal/menu/post-create` | `POST` | Mod Context | Devvit `UiResponse` (`navigateTo` / `showToast`) only | Manual override: always publishes a fresh arena post (recoverable after a deleted post) via `publishDailyArenaPost`; success/failure is reported through a toast without invalid extra keys |
 | `/internal/triggers/on-app-install` | `POST` | Trigger Context | `{"status":"ok"}` | Confirms app installation in subreddit and publishes today's arena post (idempotent) |
 | `/internal/cron/daily-arena-post` | `POST` | Cron Context (`5 0 * * *`) | `PublishDailyPostResult` | Scheduled daily post: skips if `hellshift:daily-post:<dayKey>` exists, otherwise publishes + highlights (`EVENT`, expires next UTC midnight) + pins how-to-play comment |
 | `/api/health` | `GET` | None | `{"status":"ok"}` | Uptime ping |

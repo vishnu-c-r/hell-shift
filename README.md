@@ -82,6 +82,10 @@ Community moderators can publish a fresh arena post at any time:
 
 ## Changelog
 
+### v0.0.10 — Mod Menu Response Fix
+
+* **Clean menu feedback**: the "Create a HELL SHIFT arena post" action now returns a valid Devvit `UiResponse` (`navigateTo` / `showToast`) instead of extra status fields. The post is still published, highlighted and pinned as before, but Reddit no longer logs an invalid-response error and the moderator gets a clear success or failure toast.
+
 ### v0.0.8 — Self-Running Daily Arena
 
 * **Automatic daily posts**: a scheduled task publishes the new UTC day's arena post every day at 00:05 UTC, so a community never has to post by hand.
