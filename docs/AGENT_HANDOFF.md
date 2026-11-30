@@ -691,11 +691,11 @@ After v0.0.10 is approved, confirm no `wrong UiResponse` errors after a menu act
 
 ### Build status
 
-Production client/server bundles are clean. Changes are ready for a new public publish as v0.0.11 once the current v0.0.10 review state allows another upload.
+Production client/server bundles are clean. Committed as `5eadef2` and pushed to `main`. **v0.0.11 was uploaded and submitted for Public review on 2026-11-30** with `npx devvit publish --public`; CLI confirmed the build, source upload and public publish request. `devvit view --json` shows patch 11, `buildStatus: 1`, and the submitted `about` text includes the v0.0.11 changelog and 66-enemy briefing. Its version-level `visibility: 1` is the pending-review private state — the CLI sets the publish request itself to `PUBLIC`, and the version flips to `0` on approval (as v0.0.9 did).
 
 ### Outstanding issues
 
-- v0.0.10 was awaiting approval at the start of this session; verify its status before publishing v0.0.11. The landscape/swarm changes are not live until approved.
+- v0.0.11 is in Public review; the landscape/swarm changes are not live until approved.
 - The first fully automatic post is due at 00:05 UTC on 2026-12-01 (Day #335).
 - Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit gameplay session.
 - Devpost story/video/links still need the account that owns HELLSHIFT.
@@ -703,4 +703,4 @@ Production client/server bundles are clean. Changes are ready for a new public p
 
 ### Next recommended task
 
-Commit and push these changes, publish v0.0.11 as Public after checking the v0.0.10 review state, then verify on a real phone that the game opens with the landscape stage and that the new wave count is shown in the briefing.
+Once v0.0.11 is approved, verify on a real phone that the game opens with the landscape stage and that the briefing shows 66 hostiles, then confirm no `wrong UiResponse` errors after a menu action and check the Day #335 cron post at 00:05 UTC.
