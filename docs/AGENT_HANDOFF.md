@@ -649,11 +649,11 @@ Sign in to the Devpost account that owns HELLSHIFT, paste the prepared story, at
 
 ### Build status
 
-Production Devvit bundle and source bundle are clean. v0.0.9 is approved and public; v0.0.10 with the menu response fix is prepared for publication.
+Production Devvit bundle and source bundle are clean. v0.0.9 is approved and public; **v0.0.10 was built and filed for public review on 2026-11-30** (`patchVersion: 10`, `version.visibility: 0` = PUBLIC, `buildStatus: 1`). The submitted store `about` includes the v0.0.10 changelog.
 
 ### Outstanding issues
 
-- v0.0.10 must be published and approved before the fix is live on Reddit.
+- v0.0.10 is submitted for review; it must be approved before the fix is live on Reddit.
 - The first fully automatic post is due at 00:05 UTC on 2026-12-01 (Day #335); Day #334 was a manual fallback because approval landed after the window.
 - Authenticated `/api/score` → Redis → leaderboard verification still needs a signed-in Reddit gameplay session.
 - Devpost story/video/links still need the account that owns HELLSHIFT.
@@ -661,4 +661,4 @@ Production Devvit bundle and source bundle are clean. v0.0.9 is approved and pub
 
 ### Next recommended task
 
-Publish v0.0.10 with `--public` to preserve Public visibility, verify patch 10 in `devvit view`, then check the Day #335 cron post at 00:05 UTC and confirm no `wrong UiResponse` errors after a menu action in `r/hell_shift_dev`.
+After v0.0.10 is approved, confirm no `wrong UiResponse` errors after a menu action in `r/hell_shift_dev`, then check the Day #335 cron post at 00:05 UTC.

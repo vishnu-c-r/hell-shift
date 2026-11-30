@@ -51,7 +51,7 @@
 
 - Authenticated score-submission smoke test with a signed-in Reddit session.
 - v0.0.9 is approved, Public and installed in `r/Hell_Shift` (confirmed 2026-11-30). Because approval happened after that day's 00:05 UTC cron window, Day #334 was published through the mod menu; the first fully automatic post should be Day #335 at 00:05 UTC on 2026-12-01.
-- Publish v0.0.10 with the mod-menu response fix and confirm no `wrong UiResponse` log entries after a manual menu action in the dev subreddit.
+- v0.0.10 with the mod-menu response fix is filed for public review; after approval, confirm no `wrong UiResponse` log entries after a manual menu action in the dev subreddit.
 - Optional: Devpost submission follow-up (user decision). Note: `devvit publish` history — v0.0.3 approved Unlisted (2026-11-25); **v0.0.6 (`--public`, includes mobile overhaul) approved and published 2026-11-28 (Public)**; **v0.0.9 approved Public 2026-11-30 (scheduler + source-size guard)**.
 - ~~Commit the Session 008 mobile UX overhaul~~ — **DONE:** commit `7df8cab` pushed to `origin/main` (2026-11-27).
 - ~~Ship the mobile fixes in a follow-up version (0.0.6)~~ — **DONE:** v0.0.6 submitted 2026-11-27 with `--public`; **approved and published 2026-11-28 (Public)**.
